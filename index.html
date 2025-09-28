@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jan Paweł II z Hymnem Polski</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            background-color: #000;
+        }
+        
+        #container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            color: white;
+        }
+        
+        #image-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: rgba(255, 255, 255, 1);
+        }
+        
+        #timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 18px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        #fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="image-container">
+            <img id="jp2-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMzMzIi8+CiAgPGNpcmNsZSBjeD0iNDAwIiBjeT0iMzAwIiByPSIyMDAiIGZpbGw9IiNmZmZmMDAiLz4KICA8Y2lyY2xlIGN4PSIzNTAiIGN5PSIyNTAiIHI9IjMwIiBmaWxsPSIjMDAwIi8+CiAgPGNpcmNsZSBjeD0iNDUwIiBjeT0iMjUwIiByPSIzMCIgZmlsbD0iIzAwMCIvPgogIDxwYXRoIGQ9Ik0gMzUwIDM1MCBRIDQwMCA0MDAgNDUwIDM1MCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIi8+CiAgPHJlY3QgeD0iMzUwIiB5PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZmZmZmYwIi8+CiAgPHJlY3QgeD0iMzUwIiB5PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZmZmZmYwIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSAzOTUgMTUwKSIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iNTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmZmIj5KYW4gUGF3ZcWCIElJPC90ZXh0Pgo8L3N2Zz4K" alt="Jan Paweł II">
+        </div>
+        <div id="timer">01:00</div>
+        <button id="fullscreen-btn">Pełny ekran</button>
+        <div id="controls">
+            <button id="play-btn">Odtwórz Hymn</button>
+            <button id="stop-btn">Zatrzymaj</button>
+        </div>
+    </div>
+
+    <audio id="hymn-audio" loop>
+        <!-- W rzeczywistej implementacji należy użyć pliku audio z hymnem Polski -->
+        <!-- <source src="hymn_polski.mp3" type="audio/mpeg"> -->
+        <!-- Tymczasowo używamy dźwięku testowego -->
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('container');
+            const image = document.getElementById('jp2-image');
+            const audio = document.getElementById('hymn-audio');
+            const playBtn = document.getElementById('play-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const timer = document.getElementById('timer');
+            
+            let countdown;
+            let timeLeft = 60; // 1 minuta w sekundach
+            
+            // Funkcja do aktualizacji timera
+            function updateTimer() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    audio.pause();
+                    timer.textContent = "00:00";
+                } else {
+                    timeLeft--;
+                }
+            }
+            
+            // Obsługa przycisku odtwarzania
+            playBtn.addEventListener('click', function() {
+                // W rzeczywistej implementacji należy użyć pliku audio z hymnem Polski
+                // audio.src = "hymn_polski.mp3";
+                
+                // Tymczasowo tworzymy dźwięk testowy
+                if (!audio.src) {
+                    const context = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    
+                    oscillator.frequency.value = 440;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                    
+                    oscillator.start();
+                    
+                    // Zatrzymaj po 60 sekundach
+                    setTimeout(() => {
+                        oscillator.stop();
+                    }, 60000);
+                } else {
+                    audio.play();
+                }
+                
+                // Reset i uruchomienie timera
+                timeLeft = 60;
+                clearInterval(countdown);
+                countdown = setInterval(updateTimer, 1000);
+                updateTimer();
+            });
+            
+            // Obsługa przycisku zatrzymania
+            stopBtn.addEventListener('click', function() {
+                audio.pause();
+                clearInterval(countdown);
+                timeLeft = 60;
+                updateTimer();
+            });
+            
+            // Obsługa przycisku pełnego ekranu
+            fullscreenBtn.addEventListener('click', function() {
+                if (!document.fullscreenElement) {
+                    container.requestFullscreen().catch(err => {
+                        console.error(`Błąd przy próbie przejścia w tryb pełnoekranowy: ${err.message}`);
+                    });
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                }
+            });
+            
+            // Obsługa klawisza Escape do wyjścia z pełnego ekranu
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && document.fullscreenElement) {
+                    document.exitFullscreen();
+                }
+            });
+            
+            // Inicjalizacja timera
+            updateTimer();
+        });
+    </script>
+</body>
+</html>
